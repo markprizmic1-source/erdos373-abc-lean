@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 373 from the abc conjecture"
+  description: >-
+    A Lean 4 proof that the abc conjecture, in the form stated in the formal-conjectures repository
+    (ABC.abc), implies that n! = a_1! a_2! ... a_k! with n - 1 > a_1 >= a_2 >= ... >= a_k >= 2 has
+    only finitely many solutions (the set Erdos373.S of formal-conjectures is finite). Writing
+    a = a_1, A = a_2 and m = n - a, the product (a+1)(a+2)...n equals a_2! ... a_k!, so all of its
+    prime factors are at most A, A! divides it, and (a, n] contains no prime; Bertrand's postulate
+    gives n < 2a. The abc inequality applied to (n-1) + 1 = n gives log n <= log K + (3/2) A log 4.
+    A pigeonhole argument on the radicals of a+1, ..., n, whose product is at most m! times the
+    primorial of A, gives two elements x < y with small radicals, and abc applied to x + (y-x) = y
+    rules out m <= n^(1/20) for large n. For m > n^(1/20), A! <= n^m gives A <= 20m, the bound
+    C(n, m) <= n^pi(A) together with the prime number theorem (Mathlib's
+    Nat.isEquivalent_primeCounting) gives a + 1 < e^800 m, and Mathlib's weak prime number theorem
+    in short intervals (Nat.eventually_exists_prime_mem_Ioc_sub) puts a prime in (a, n] for large n,
+    a contradiction.
+  authors:
+    - "Mark Vladimir Prizmic"
+  license: "MIT"
+  responsible_maintainers:
+    - "Mark Vladimir Prizmic"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11D85", "11B65", "11N05", "03B35"]
+
+sources:
+  - title: "On factorials which are products of factorials"
+    authors:
+      - "Florian Luca"
+    type: "article"
+    location: "Mathematical Proceedings of the Cambridge Philosophical Society 143 (2007), no. 3, pp. 533-542"
+    relationship: "independently-proves"
+    note: >-
+      Proves, under the abc conjecture, that the equation has only finitely many nontrivial
+      solutions. The Lean proof here establishes the same statement by its own argument (abc applied
+      to (n-1) + 1 = n and to two block elements with small radicals, plus the prime number theorem
+      from Mathlib); it does not follow Luca's paper step by step.
+  - title: "Problems and results on number theoretic properties of consecutive integers and related questions"
+    authors:
+      - "Paul Erdős"
+    type: "article"
+    location: "Proceedings of the Fifth Manitoba Conference on Numerical Mathematics (1975), Congressus Numerantium XVI (1976), pp. 25-44; https://users.renyi.hu/~p_erdos/1976-39.pdf"
+    relationship: "background"
+    note: >-
+      Theorem 2 shows that there are no nontrivial solutions with n > n_0 and P(n(n-1)) > 4 log n;
+      the source of the conditional variants already recorded in formal-conjectures.
+  - title: "Erdős Problem 373"
+    authors:
+      - "Thomas Bloom"
+    type: "website"
+    location: "https://www.erdosproblems.com/373"
+    relationship: "background"
+    note: "Problem statement and literature."
+  - title: "formal-conjectures: ABC.abc, Erdos373.S, Erdos373.erdos_373"
+    authors:
+      - "The Formal Conjectures Authors"
+    type: "formalization"
+    location: "https://github.com/google-deepmind/formal-conjectures/tree/201c9bd9bc22d19467c3c8c980ab5b27c527f964"
+    relationship: "other"
+    note: >-
+      The target statements. The hypothesis is the statement of ABC.abc, word for word; the set is
+      Erdos373.S; ABC.radical and Erdos373.S are copied verbatim.
+    license: "Apache-2.0"
+
+status:
+  scope: >-
+    Formalized: the abc conjecture in the form of formal-conjectures' ABC.abc, taken as an explicit
+    hypothesis, implies that the set Erdos373.S of nontrivial solutions of n! = a_1! ... a_k! is
+    finite. Not formalized: the abc conjecture itself; the unconditional problem (Erdos373.erdos_373)
+    and Hickerson's conjecture that 16! = 14! 5! 2! is the largest solution remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude (claude.ai) with a Lean 4 toolchain in a cloud workspace"
+      tool_setup: >-
+        An AI agent worked out the argument, wrote the Lean code, compiled it with lake, and fixed
+        errors.
+      cost:
+        wall_time: "about 1.5 hours"
+        spend_usd: "subscription-based"
+        hardware: "cloud workspace"
+      prompting_notes: >-
+        The maintainer asked for consequences of the abc conjecture for Erdős problems to be
+        formalized, checked for prior art, and approved publication.
+  spend_usd: "subscription-based"
+  notes: >-
+    The maintainer chose the problem and approved publication. The AI agent wrote and checked all
+    Lean code. There was no line-by-line human review of the proof; correctness rests on the Lean
+    kernel.
+
+fidelity:
+  divergences: >-
+    None. The hypothesis is the statement of formal-conjectures' ABC.abc, written out; the
+    conclusion is the finiteness of Erdos373.S, which is the statement of Erdos373.erdos_373 under an
+    extra hypothesis, i.e. a conditional variant, not the open statement itself.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Machine-checked: lake build with Lean v4.36.0 and Mathlib v4.36.0 succeeds with no sorry outside
+    Challenge.lean, and #print axioms gives only propext, Classical.choice and Quot.sound for the
+    Solution theorem. The statements were compared with formal-conjectures at commit
+    201c9bd9bc22d19467c3c8c980ab5b27c527f964 (unchanged on main at 3461ccd). No independent human
+    mathematical review.
+
+alignment:
+  namespace: "Erdos373"
+  statements:
+    - source: "formal-conjectures ABC.abc implies: the set Erdos373.S is finite"
+      lean: "Erdos373.erdos_373.variants.of_abc"
+      module: "Solution"
+      status: "proved"
+      note: "The abc conjecture is an explicit hypothesis."
+
+acknowledgements: >-
+  Mathlib (prime number theorem and its short-interval form, Bertrand's postulate, primorial bound,
+  Legendre-type bounds for binomial coefficients); the formal-conjectures project for the
+  statements.
